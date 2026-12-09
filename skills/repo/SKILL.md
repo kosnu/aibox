@@ -13,11 +13,13 @@ Use this skill as the primary repository workflow for issue creation, branch cre
 - `branch`: Create and switch to a branch from the freshest available `main`. Read [branch.md](references/branch.md).
 - `commit`: Stage and commit scoped changes. Read [commit.md](references/commit.md).
 - `pr`: Push the branch and create an open pull request. Read [pr.md](references/pr.md).
-- `ship`: Run only the needed modes in order: `issue`, `branch`, `commit`, `pr`.
+- `ship`: Run the needed `branch`, `commit`, and `pr` steps in that order. An issue is not required.
 
 Infer the mode from `$ARGUMENTS` and the user's wording. If the requested mode is ambiguous, inspect the repository state first and choose the smallest safe workflow.
 
-For `ship`, read only the reference files needed for the missing steps. Do not create duplicate issues, branches, commits, or PRs when the current repository state already satisfies a step.
+For `ship`, run `issue` first only if the user explicitly asks to create one and no existing issue satisfies that request. Keep the exact-title-and-body approval for that step. Otherwise, skip `issue`: use a verified existing issue if one is relevant, or derive the branch topic and PR description from the request and diff without an issue link. Do not stop for an issue number or create a placeholder issue.
+
+Read only the references needed for the selected steps. Do not repeat steps already satisfied by the repository state.
 
 ## Remote Handling
 
