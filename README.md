@@ -17,3 +17,7 @@ apm update -g kosnu/aibox
 ```
 
 共有スキルは `~/.agents/skills/` に配置され、このディレクトリに対応するツールで利用できる。旧リンクからの移行は[移行手順](docs/migrate-skill-links.md)を参照。
+
+## スキルの検証
+
+[判断例](tests/skill-cases.md)で起動条件と操作範囲を確認する。スレッド取得処理のテストは `python3 -B -m unittest discover -s tests` で実行できる。GitHub への接続は不要。

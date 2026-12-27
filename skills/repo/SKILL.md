@@ -1,63 +1,35 @@
 ---
 name: repo
-description: Create GitHub issues, branches, commits, or PRs when requested, including end-to-end shipping. Not for ordinary implementation or read-only review.
+description: Create GitHub issues, branches, commits, or PRs when requested, including end-to-end shipping. Exclude explanations, text-only drafts, ordinary implementation and read-only review.
 ---
 
 # Repo Workflow
 
-Use this skill as the primary repository workflow for issue creation, branch creation, commits, open pull requests, and end-to-end shipping.
-
 ## Mode Selection
 
-- `issue`: Draft and create a GitHub issue. Read [issue.md](references/issue.md).
-- `branch`: Create and switch to a branch from the freshest available `main`. Read [branch.md](references/branch.md).
-- `commit`: Stage and commit scoped changes. Read [commit.md](references/commit.md).
-- `pr`: Push the branch and create an open pull request. Read [pr.md](references/pr.md).
-- `ship`: Run the needed `branch`, `commit`, and `pr` steps in that order. An issue is not required.
+Infer the authorized scope from `$ARGUMENTS` and the request. Read only the selected references. Questions, inspections and wording requests grant no writes.
 
-Infer the mode from `$ARGUMENTS` and the user's wording. If the requested mode is ambiguous, inspect the repository state first and choose the smallest safe workflow.
+- [issue](references/issue.md) — Draft and create one GitHub issue.
+- [branch](references/branch.md) — Create and switch to a task branch.
+- [commit](references/commit.md) — Stage and commit locally.
+- [pr](references/pr.md) — Push and open or verify a PR. Push alone never authorizes PR creation.
+- `ship` — Run branch, commit and pr in order, keeping an existing task branch. Finish at the verified PR unless more was requested.
 
-For `ship`, run `issue` first only if the user explicitly asks to create one and no existing issue satisfies that request. Keep the exact-title-and-body approval for that step. Otherwise, skip `issue`: use a verified existing issue if one is relevant, or derive the branch topic and PR description from the request and diff without an issue link. Do not stop for an issue number or create a placeholder issue.
+For ship, run issue first only when explicitly requested and no existing issue satisfies the request. Otherwise use a verified related issue or derive the topic and PR from the request and diff. Never require a placeholder issue.
 
-Read only the references needed for the selected steps. Do not repeat steps already satisfied by the repository state.
+Reuse verified state and prior approvals. Skip completed steps. Preserve mode-specific approvals. Otherwise ask only if scope, authorization or target remains unclear after inspection. Complete authorized work, verify results and report gaps. Read back uncertain writes before retrying.
 
 ## Remote Handling
 
-Do not treat a missing `origin` remote as a global blocker.
+Use an explicit GitHub target even without a remote. Otherwise prefer the current branch's configured remote, then `origin`, then the only configured remote. Resolve the push destination separately in the same order only when needed. Never change remotes without a request.
 
-- Run local-capable modes such as `branch` and `commit` without a remote.
-- For GitHub reads and writes, use an explicitly supplied repository target even when no remote exists. Otherwise resolve the target from the current branch's configured remote, then `origin`, then the only configured remote.
-- Resolve a push remote only when the current operation requires a push, using the same configured-remote preference.
-- For `ship`, complete safe local steps before stopping at the first remaining remote-dependent step. Report that exact blocker and preserve the completed local work.
-- Do not add or rewrite remotes unless the user explicitly requests it.
+Branch and commit can run locally. During ship, complete safe local steps before reporting the first blocked remote step.
 
-## Command Execution
+## Commands
 
-Run each `git`, `gh`, and shell command as a separate command invocation.
+Run each command separately and inspect its result. Never combine commands with shell operators, subshells or command substitution. Keep narrow approval prefixes such as `git fetch origin main`, `git switch`, `git add`, `git commit -m`, `git push` and `gh api`.
 
-- Do not join commands with shell control operators such as `&&`, `||`, `;`, or `|`.
-- Do not use subshells or command substitution to combine dependent commands.
-- Let each command finish, inspect the result, then run the next command.
-- Keep commands in a form that matches narrow approval rules such as `git fetch origin main`, `git switch`, `git add`, `git commit -m`, `git push`, `gh api`, `gh issue create`, and `gh pr create`.
-- For `ship`, execute the selected modes step by step; never collapse branch, commit, push, and PR creation into one shell line.
-
-## Decision Style
-
-Complete the selected modes and verify their resulting state. Reuse current evidence and already completed steps. Do not stop at a draft or plan when execution is authorized.
-
-Ask only for information that remains necessary after inspection. Preserve mode-specific approval gates: issue creation requires approval of the exact title and body. When approval is needed, prepare the concrete artifact first; do not request the same approval twice.
-
-## Pull Request Default
-
-Create open PRs by default. Use draft PRs only when the user explicitly requests draft.
-
-## GitHub Data Access
-
-Prefer `gh api graphql` for GitHub reads that need multiple fields, relationship checks, or precise state in one call.
-
-- Use GraphQL for issue/PR metadata, linked issues, project fields, review status, merge state, and branch/head/base details when those facts affect decisions.
-- Use narrow `gh issue view`, `gh pr view`, or `gh project list` only for simple one-object reads where GraphQL would add no value.
-- Keep write operations on explicit commands such as `gh issue create` and `gh pr create` unless GraphQL is required for a capability not available through `gh` subcommands.
+Prefer `gh api graphql` for related objects or multiple fields. Use narrow `gh` reads for simple lookups and explicit write commands such as `gh issue create` or `gh pr create` unless GraphQL is required.
 
 ## Subagents
 

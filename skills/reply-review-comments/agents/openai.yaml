@@ -1,7 +1,7 @@
 interface:
   display_name: "Reply Review Comments"
-  short_description: "Reply to clearly handled PR review threads"
-  default_prompt: "Use $reply-review-comments to inspect PR review threads, reply only where handling is clear, include attributable commit IDs when relevant, resolve only fully complete threads, and report skipped threads."
+  short_description: "Reply to or resolve completed PR review threads"
+  default_prompt: "Use $reply-review-comments for the requested PR threads. Post replies only when requested and resolve only when separately authorized and complete."
 
 policy:
   allow_implicit_invocation: true
