@@ -1,6 +1,6 @@
 # aibox
 
-AI エージェント向けの共通スキルと、個人用の Codex 設定を管理するリポジトリ。
+AI エージェント向けの共通スキルを管理するリポジトリ。
 
 ## スキル
 
@@ -17,17 +17,3 @@ apm update -g kosnu/aibox
 ```
 
 共有スキルは `~/.agents/skills/` に配置され、このディレクトリに対応するツールで利用できる。旧リンクからの移行は[移行手順](docs/migrate-skill-links.md)を参照。
-
-## Codex の設定
-
-`scripts/setup-codex.sh` は、このリポジトリの `.codex/` にある設定をホームにリンクする。既存の `config.toml` はホーム内のファイルとして保持する。セットアップまたは再リンクするときに実行する。
-
-```sh
-bash scripts/setup-codex.sh
-```
-
-セットアップの回帰テストは、一時ホームを使って実行する。
-
-```sh
-bash scripts/test-setup-codex.sh
-```
