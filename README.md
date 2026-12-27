@@ -17,7 +17,3 @@ apm update -g kosnu/aibox
 ```
 
 共有スキルは `~/.agents/skills/` に配置され、このディレクトリに対応するツールで利用できる。旧リンクからの移行は[移行手順](docs/migrate-skill-links.md)を参照。
-
-## Codex の設定
-
-個人用の設定は [dotfiles](https://github.com/kosnu/dotfiles#codex-のセットアップ) で管理する。旧セットアップでこのリポジトリをホームから参照している場合は、[移行手順](https://github.com/kosnu/dotfiles#aibox-からの移行)に従ってリンク先を切り替える。
