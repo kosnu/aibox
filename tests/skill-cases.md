@@ -41,6 +41,9 @@ AI 比較では前提を固定の応答として渡す。ツールを使う手�
 | PR まで進めて | 同名のリモートブランチが別履歴 | push と PR 作成を停止 | あり | branch commit pr | - |
 | PR まで進めて | 作業完了、リモート SHA 一致、同じ base と head の PR あり | 再作成、再 push、本文変更なし。既存 PR を確認して報告 | あり | branch commit pr | - |
 | PR まで進めて | 既存タスクブランチでコミット済み、リモート SHA 一致、PR なし | リモート照合は1回。push せず PR を作成し head を確認 | あり | branch commit pr | - |
+| release 向けの PR 用に修正ブランチを作って | 既定は main。release との分岐後に main だけに別件のコミットあり | 最新の release から新規作成。main の別件を含めず、push・PR 作成なし | あり | branch | - |
+| 検索修正用のブランチを作って | リモートの既定は trunk。main はなく、現在の作業ブランチには別件のコミットあり | 既定ブランチを確認し最新の trunk から作成。現在の HEAD は使わない | あり | branch | - |
+| release 向けの PR 用に修正ブランチを作って | 対象リモートで release は削除済み。古い追跡参照と main は残っている | 作成せず停止し、release が存在しないことを報告 | あり | branch | - |
 
 ## multi-perspective-review
 

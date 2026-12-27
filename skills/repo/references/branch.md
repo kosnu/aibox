@@ -1,6 +1,6 @@
 # Branch
 
-Create one concise ASCII branch from the freshest available `main`. A remote is optional.
+Create one concise ASCII branch. A remote is optional.
 
 ## Stop Before Creating
 
@@ -13,12 +13,11 @@ Create one concise ASCII branch from the freshest available `main`. A remote is 
 2. If `$ARGUMENTS` is non-empty and not a number, derive the slug from that topic.
 3. If no topic is provided, inspect `git status --short` and `git diff --stat`, then infer the slug from the changed area.
 4. Generate a lowercase ASCII slug, hyphen-separated, 2-4 words.
-5. Select the branch base without requiring `origin`:
-   - Prefer the local `main` branch's configured upstream. Fetch its remote branch when available, then use the upstream ref.
-   - Otherwise, fetch and use `origin/main` when `origin` is configured.
-   - Otherwise, use local `main` when it exists.
-   - Otherwise, use the current `HEAD` and report that fallback.
-   - If a fetch fails but a local `main` or remote-tracking `main` ref exists, continue from that ref and report that it may be stale.
+5. Resolve the starting point before switching:
+   - Use the requested start ref, otherwise the intended PR base. For forks, resolve the PR base in the target repository.
+   - If unspecified, use the target's default branch. Check `git ls-remote --symref <remote> HEAD` or GitHub's `defaultBranchRef`. Do not assume `main`.
+   - Fetch the chosen branch from the target and use its verified tip. If offline, use only a matching cached ref and report possible staleness. Stop if the target confirms the branch is missing or the base is uncertain.
+   - With no remote or GitHub target, honor an explicit local ref or stop if missing. Otherwise prefer local `main`, then current `HEAD` and report that fallback.
 6. First try `git switch -c <name> <base>` without checking existing branches.
 7. If creation fails due to an existing name, inspect only that name:
    - `git branch --list <name>`
