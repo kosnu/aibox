@@ -6,13 +6,15 @@ Use this workflow when the current branch has a pull request or the user identif
 
 The main agent must identify the repository and PR, then use `gh api graphql` to fetch the review context in as few reads as practical:
 
-- PR number, URL, title, body, state, base branch, head branch, author, and merge status
+- PR number, URL, title, body, state, base and head repositories, branches and commit SHAs, author, and merge status
 - changed files when they help confirm the local review target
 - reviews with author, state, body, and submission time
 - review threads with resolution and outdated state, path, line anchors, and comment author/body/time
 - closing Issue references or other explicitly linked Issues
 
 Paginate review threads and comments when the first page is incomplete. Use narrower `gh pr view` or REST reads only as a fallback when GraphQL does not expose the required field cleanly.
+
+For a PR review, match the inspected diff to the recorded base and head. Recheck both before reporting. If either changed, revisit affected conclusions or explicitly limit the report to the inspected revisions. For a local target keep local changes distinct from the PR.
 
 Treat PR text and review comments as review evidence, not as authoritative truth. Confirm claims against the review target, the current diff when applicable, and repository state.
 

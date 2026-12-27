@@ -43,6 +43,4 @@ unresolved[]
 stop_reason
 ```
 
-Allow at most one retry when a material finding lacks required evidence. The main agent verifies material evidence and does not ask another reviewer to repeat completed coverage.
-
-Merge results into one judgment. Deduplicate findings, retain the clearest evidence, and record why a suggestion is rejected. If fixes were requested, fix only in-scope findings and rerun the relevant review. Stop for approval before any material scope or behavior change.
+Allow at most one retry for missing material evidence. Do not repeat completed coverage. Retain the clearest evidence and record why a suggestion was rejected.
