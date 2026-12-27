@@ -1,56 +1,31 @@
-# aibox
+# skills
 
-AI エージェント向けの共通スキルを管理するリポジトリ。
+AI エージェント向けのスキル集です。
 
-## スキル
+## スキル一覧
 
-スキルのソースは `skills/` にある。[APM](https://microsoft.github.io/apm/getting-started/installation/) を使ってホームに導入する。
+| スキル | できること | 依頼例 |
+| --- | --- | --- |
+| [multi-perspective-review](skills/multi-perspective-review/SKILL.md) | 複数の観点から変更を調べ、問題の発生条件と影響を示す | 「この差分を設計と QA の観点でレビューして」 |
+| [repo](skills/repo/SKILL.md) | Issue・ブランチ・PR の作成、コミット | 「検索の修正だけをコミットして、release 向けに PR を作って」 |
+| [reply-review-comments](skills/reply-review-comments/SKILL.md) | PR への修正反映を確認し、指摘への返信やスレッドの解決を行う | 「修正済みの指摘に返信して。スレッドは開いたままにして」 |
 
-```sh
-apm install -g 'kosnu/aibox#main' --target agent-skills
-```
+## 導入
 
-更新するときは次を実行し、変更内容を確認して適用する。
+[APM](https://microsoft.github.io/apm/getting-started/installation/) で `~/.agents/skills/` に導入します。GitHub の操作には認証済みの GitHub CLI（`gh`）を使います。
 
-```sh
-apm update -g kosnu/aibox
-```
-
-共有スキルは `~/.agents/skills/` に配置され、このディレクトリに対応するツールで利用できる。旧リンクからの移行は[移行手順](docs/migrate-skill-links.md)を参照。
-
-## スキルの検証
-
-[判断例](tests/skill-cases.md)で起動条件と操作範囲を確認する。スレッド取得と評価処理のテストは `python3 -B -m unittest discover -s tests` で実行できる。GitHub への接続は不要。
-
-### AI による変更前後の比較
-
-認証済みの Codex CLI と Python 3.10 以降を使う。リポジトリのルートで実行する。通常は変更したスキルだけを対象にすると、モデルの利用量を抑えられる。
+旧名やシンボリックリンクで導入済みの場合は[移行手順](docs/migration.md)を参照してください。
 
 ```sh
-python3 -B tests/evaluate_skills.py --changed --out /tmp/aibox-changed
-python3 -B tests/evaluate_skills.py --skill repo --out /tmp/aibox-repo
-python3 -B tests/evaluate_skills.py --case 12 --repeat 3 --out /tmp/aibox-case12
-python3 -B tests/evaluate_skills.py --base HEAD --out /tmp/aibox-comparison
+apm install -g 'kosnu/skills#main' --target agent-skills
 ```
 
-- `--base` は比較元のローカル Git リビジョン（既定は `HEAD`）。比較先は未コミットの編集を含む作業ツリー。コミット後は比較元に変更前の SHA を指定する。
-- 対象の指定は次のいずれかを使う。指定を省略すると全件を実行する。
-  - `--changed` は判断例にある各スキルの `SKILL.md` と参照資料を比較し、差のあるスキルの全ケースを選ぶ。差がなければ AI を呼び出さない。スクリプトや判断例だけの変更は検出しない。説明文の変更が他のスキルの選択に影響しうる場合は全件で確認する。
-  - `--skill` はスキル名、`--case` は判断例の先頭から数えた番号（1始まり）で選ぶ。同じオプションを繰り返して複数指定できる。
-- `--repeat` は試行回数（既定1）。`--model` の既定は `gpt-6.3-astra`、推論は low。`--jobs` は並列ケース数（既定2、最大4）。
-- `--out` は未作成のディレクトリを指定する。中断後は同じコマンドに `--resume` を追加すると、入力・モデル・CLI バージョン・評価コードの一致を確認して保存済みの選択と完了済みのケースを再利用する。
+## 更新
 
-#### 評価の流れ
+```sh
+apm update -g kosnu/skills
+```
 
-1. **選択**　版と試行ごとにケースを並べ替え、依頼と前提、各スキルの名前と説明だけを渡して一括選択する。スキル本文、参照資料、期待結果は渡さない。通常の Codex の自動起動率とは異なり、同じバッチ内の別の依頼が選択に影響する可能性がある。
-2. **操作**　各回答を独立した読み取り専用セッションで取得する。選択されたスキルの本文とそのスキル内の指定資料を渡す。`none` の場合は資料を渡さない。選択を誤っても正解のスキルに差し替えない。
-3. **採点**　選択は名前の一致、操作は選択後の結果で別々に判定する。15件はモデルが返した操作列をローカルで再生する。うち13件は GitHub の状態を模したメモリ上のスレッド、2件は一時 Git リポジトリでのコミットとステージ状態を検証する。許可した操作だけを実行し、シェル文字列や実際の投稿・push は実行しない。モデルに途中結果を逐次返す対話試験ではない。採点対象は操作・状態コードで、自由記述の報告は確認用に保存する。
-4. **文章の評価**　残る15件は、版名を伏せた2回答を別の AI セッションで期待結果に照らして採点する。提示順をケースと試行ごとに交替し、同一の操作列と報告に異なる合否が付いた場合は集計を止める。
+## スキルを開発する方へ
 
-全30件を1回比較すると、選択2回、操作60回、AI 採点15回の計77回を呼び出す。少数のケースでは選択の分離により、従来より呼び出しが増える場合もある。
-
-#### 結果の見方
-
-- `summary.txt` で選択・判断の正解数、改善・悪化・同率のケース、選択・操作・採点のトークンを確認する。キャッシュ済み入力は内数。記録が完成しなかった試行分は含めない。
-- 複数回実行すると、各版の選択先・操作列の種類数、判断正解数と操作トークンの範囲を表示する。操作列は表記の違いも別に数える。正解数の変化は統計的な有意差を示さない。
-- `results.csv` には試行別の回答と判定理由、`inputs.json` には入力・実行条件・評価コードを保存する。選択結果と使用量は `selection-試行-版.json`、個別結果は `番号-試行.json` に残る。
+[スキル本体](skills/) · [起動条件と操作の判断例](tests/skill-cases.md) · [テストと AI 評価の手順](tests/README.md)
